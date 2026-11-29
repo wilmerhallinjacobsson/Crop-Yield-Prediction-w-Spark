@@ -1,19 +1,22 @@
-from pyspark.sql import SparkSession
 from pyspark.sql.types import *
 
 # inspired from https://www.dataquest.io/blog/build-your-first-etl-pipeline-with-pyspark/
 
-def create_spark_session():
-    """Create a Spark session for our ETL job"""
+def etl_pipeline(spark):
+    # Initialize Spark
+    print("Spark session created")
 
-    spark = SparkSession.builder \
-        .appName("ETL_CROP_YIELD") \
-        .getOrCreate()
+    # Extract
+    raw_df = extract_all_data(spark)
+    print(f"Extracted {raw_df.count()} raw records")
+
+    pre_df = preprocessing(spark, raw_df)
+    print(f"Filtered to {pre_df.count()} during pre-processing")
+
+    part_df = repartition(spark, pre_df).cache()
+    print(f"Extracted {part_df.count()} partitioned records")
     
-    # Set the log level to reduced
-    spark.sparkContext.setLogLevel("WARN")
-    
-    return spark
+    return part_df
 
 
 def extract_yield_data(spark, input_path):
@@ -24,10 +27,10 @@ def extract_yield_data(spark, input_path):
     # Data schema
     # Columns: Area, Item, Year, hg/ha_yield, average_rain_fall_mm_per_year, pesticides_tonnes, avg_temp
     expected_schema = StructType([
-            StructField('Area', StringType(), True),
-            StructField('Item', StringType(), True),
-            StructField('Year', ShortType(), True), 
-            StructField('hg/ha_yield', IntegerType(), True),
+            StructField('area', StringType(), True),
+            StructField('item', StringType(), True),
+            StructField('year', ShortType(), True), 
+            StructField('hg_ha_yield', IntegerType(), True),
             StructField('average_rain_fall_mm_per_year', FloatType() , True),
             StructField('pesticides_tonnes', FloatType(), True),
             StructField('avg_temp', FloatType() , True)
@@ -63,23 +66,23 @@ def extract_all_data(spark):
 # Addressing the SQL side of repartioning.
 def repartition(spark, raw_df):
     raw_df.createOrReplaceTempView("raw_yield")
-    repart_df = spark.sql("SELECT /*+ REPARTITION(2) */ * FROM raw_yield")
+    repart_df = spark.sql("SELECT /*+ REPARTITION(8) */ * FROM raw_yield")
     print(f"Repartitioned dataset has {repart_df.rdd.getNumPartitions()} partitions")
     return repart_df
 
 # Simpler preprocessing for now, it removes duplicates and returns a new dataframe with distinct rows.
+"""
 def preprocessing(spark, df):
     df.createOrReplaceTempView("temp_view")
     return spark.sql("SELECT DISTINCT * FROM temp_view")
+"""
 
-
-# Wilmers method for preprocessing.
-'''
+# preprocessing
+# removing duplicated rows (should be one occurence of each area + item + year)
 def preprocessing(spark, df):
     df.createOrReplaceTempView("temp_view")
-    # Remove duplicate rows
-    new_df = spark.sql("SELECT Area, Item, Year, 'hg/ha_yield', average_rain_fall_mm_per_year, pesticides_tonnes, AVG(avg_temp) " +
-                       "FROM temp_view GROUP BY Area, Item, Year, 'hg/ha_yield', average_rain_fall_mm_per_year, pesticides_tonnes")
+    new_df = spark.sql("SELECT area, item, year, AVG(hg_ha_yield) as hg_ha_yield, AVG(average_rain_fall_mm_per_year) as average_rain_fall_mm_per_year, AVG(pesticides_tonnes) as pesticides_tonnes, AVG(avg_temp) as avg_temp " +
+                       "FROM temp_view GROUP BY area, item, year")
     
     return new_df
-'''
+
