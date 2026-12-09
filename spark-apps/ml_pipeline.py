@@ -11,6 +11,7 @@ from pyspark.ml.tuning import ParamGridBuilder
 from concurrent.futures import ThreadPoolExecutor
 from pyspark import inheritable_thread_target
 
+# We still need to add linear regression
 
 """
 The Machine Learning pipeline should inclide:
@@ -88,7 +89,8 @@ def ml_pipeline(df):
         labelCol="hg_ha_yield", 
         predictionCol="prediction", 
         metricName="rmse")
-    
+
+    # Cross-validation function to evaluate a set of hyperparameters on all folds
     def cross_validate(params):
         scores = []
         for fit_df, val_df in folds:

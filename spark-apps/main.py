@@ -14,8 +14,11 @@ from urllib.request import urlopen
 from etl_pipeline import etl_pipeline as etl_pipe
 from ml_pipeline import ml_pipeline as ml_pipe
 
-RESULTS_FILE = "/opt/spark-apps/timings.csv"
+RESULTS_FILE = "/opt/spark-apps/timings.csv" # All results stored in a single CSV file for analysis.
 
+
+# Get resource information from Spark, including number of alive workers, 
+# cores and memory per worker, executor and driver memory, and Docker resource limits for each worker.
 def get_resources(spark):
     conf = spark.sparkContext.getConf()
     with urlopen("http://spark-master:8080/json/", timeout=10) as response:
@@ -37,6 +40,7 @@ def get_resources(spark):
 
     return resources
 
+# Save timing information to a CSV file
 def save_timing(spark, etl_time, ml_time, model_info):
     row = {
         "timestamp": datetime.now().isoformat(timespec="seconds"),  # container time, often UTC
@@ -57,6 +61,8 @@ def save_timing(spark, etl_time, ml_time, model_info):
             writer.writeheader()
         writer.writerow(row)
 
+# Main execution
+# Runs the ETL and ML pipelines, measures their execution time, and saves the results to a CSV file.
 if __name__ == "__main__":
     spark = SparkSession.builder \
         .appName("crop_yield_prediction") \

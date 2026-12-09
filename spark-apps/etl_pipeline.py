@@ -63,19 +63,12 @@ def extract_all_data(spark):
     return unified_df
 
 
-# Addressing the SQL side of repartioning.
+# Addressing the SQL side of repartioning. 
 def repartition(spark, raw_df):
     raw_df.createOrReplaceTempView("raw_yield")
     repart_df = spark.sql("SELECT /*+ REPARTITION(8) */ * FROM raw_yield")
     print(f"Repartitioned dataset has {repart_df.rdd.getNumPartitions()} partitions")
     return repart_df
-
-# Simpler preprocessing for now, it removes duplicates and returns a new dataframe with distinct rows.
-"""
-def preprocessing(spark, df):
-    df.createOrReplaceTempView("temp_view")
-    return spark.sql("SELECT DISTINCT * FROM temp_view")
-"""
 
 # preprocessing
 # removing duplicated rows (should be one occurence of each area + item + year)
