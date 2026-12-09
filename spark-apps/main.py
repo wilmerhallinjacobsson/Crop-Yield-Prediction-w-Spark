@@ -73,13 +73,18 @@ if __name__ == "__main__":
     start = time.perf_counter()
     df = etl_pipe(spark)
     etl_time = time.perf_counter() - start
-    
+
+    # Changed this part so that it will run both model pipelines and save their timings to the same CSV file.
     start = time.perf_counter()
-    _, _, model_info = ml_pipe(df)
-    ml_time = time.perf_counter() - start
-    
-    save_timing(spark, etl_time, ml_time, model_info)
-    
+    _, _, model_info_rf = ml_pipe(df, "random_forest")
+    ml_time_rf = time.perf_counter() - start
+    save_timing(spark, etl_time, ml_time_rf, model_info_rf)
+
+    start = time.perf_counter()
+    _, _, model_info_lr = ml_pipe(df, "linear_regression")
+    ml_time_lr = time.perf_counter() - start
+    save_timing(spark, etl_time, ml_time_lr, model_info_lr)
+
     df.unpersist()
     spark.stop()
     print("Spark session closed")
