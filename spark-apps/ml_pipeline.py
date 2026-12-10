@@ -54,7 +54,7 @@ def ml_pipeline(df, model_name):
         pipeline = Pipeline(stages=[area_indexer, item_indexer, assembler, rf])
 
         param_grid = (ParamGridBuilder()
-            .addGrid(rf.numTrees, [50])
+            .addGrid(rf.numTrees, [25, 50, 100])
             .addGrid(rf.maxDepth, [5, 10, 15])
             .build())
 
