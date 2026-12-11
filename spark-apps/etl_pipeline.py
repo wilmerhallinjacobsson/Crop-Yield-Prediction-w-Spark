@@ -8,15 +8,12 @@ def etl_pipeline(spark):
 
     # Extract
     raw_df = extract_all_data(spark)
-    print(f"Extracted {raw_df.count()} raw records")
 
-    pre_df = preprocessing(spark, raw_df)
-    print(f"Filtered to {pre_df.count()} during pre-processing")
+    part_df = repartition(spark, raw_df).cache()
 
-    part_df = repartition(spark, pre_df).cache()
-    print(f"Extracted {part_df.count()} partitioned records")
-    
-    return part_df
+    pre_df = preprocessing(spark, part_df)
+
+    return pre_df
 
 
 def extract_yield_data(spark, input_path):
@@ -64,11 +61,21 @@ def extract_all_data(spark):
 
 
 # Addressing the SQL side of repartioning. 
-def repartition(spark, raw_df):
-    raw_df.createOrReplaceTempView("raw_yield")
+def repartition(spark, df):
+    # Hash partitioning  by (area, item, year)
+    # That keeps matching (area, item, year) combinations together in the same partition
+    df.createOrReplaceTempView("preprocessed_yield")
+    repart_df = spark.sql("SELECT /*+ REPARTITION(8, area, item, year) */ * FROM preprocessed_yield")
+    print(f"Repartitioned dataset has {repart_df.rdd.getNumPartitions()} partitions")
+    return repart_df
+
+"""
+Round-robin partition 
+    df.createOrReplaceTempView("raw_yield")
     repart_df = spark.sql("SELECT /*+ REPARTITION(8) */ * FROM raw_yield")
     print(f"Repartitioned dataset has {repart_df.rdd.getNumPartitions()} partitions")
     return repart_df
+"""
 
 # preprocessing
 # removing duplicated rows (should be one occurence of each area + item + year)
