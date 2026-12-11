@@ -13,6 +13,7 @@ services:
     ports:
       - "8080:8080"  # Spark Master UI
       - "7077:7077"  # Spark Master service(where the master and workers connect to each other)
+      - "4040:4040"  # Spark Application UI (for the first application)
     environment:
       - SPARK_NO_DAEMONIZE=true
 # Bind Mount
@@ -36,8 +37,8 @@ services:
       - spark-master
     environment:
 # On these: SPARK_WORKER_CORES=1, SPARK_WORKER_MEMORY=1G, you can specify highier number of Gs and Cores like 2 or more.
-      - SPARK_WORKER_CORES=${SPARK_WORKER_CORES:-1}  
-      - SPARK_WORKER_MEMORY=${SPARK_WORKER_MEMORY:-1G}
+      - SPARK_WORKER_CORES=${W1_CORES:-1}  
+      - SPARK_WORKER_MEMORY=${W1_MEMORY:-1G}
       - SPARK_NO_DAEMONIZE=true
       - SPARK_MASTER=spark://spark-master:7077
     volumes:
@@ -48,8 +49,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '${SPARK_WORKER_CPUS:-1.5}'       # Defaults to 1.5 CPUs if not set
-          memory: '${SPARK_CONTAINER_MEMORY:-2G}'     # Defaults to 2G if not set
+          cpus: '${W1_CPUS:-1.5}'       # Defaults to 1.5 CPUs if not set
+          memory: '${W1_CONTAINER_MEMORY:-2G}'     # Defaults to 2G if not set
 
 # --------------------
 # --- Spark Worker 2
@@ -64,8 +65,8 @@ services:
       - spark-master
     environment:
 # On these: SPARK_WORKER_CORES=1, SPARK_WORKER_MEMORY=1G, you can specify highier number of Gs and Cores like 2 or more.
-      - SPARK_WORKER_CORES=${SPARK_WORKER_CORES:-1}  
-      - SPARK_WORKER_MEMORY=${SPARK_WORKER_MEMORY:-1G}
+      - SPARK_WORKER_CORES=${W2_CORES:-1}  
+      - SPARK_WORKER_MEMORY=${W2_MEMORY:-1G} 
       - SPARK_NO_DAEMONIZE=true
       - SPARK_MASTER=spark://spark-master:7077
     volumes:
@@ -76,8 +77,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '${SPARK_WORKER_CPUS:-1.5}'       # Defaults to 1.5 CPUs if not set
-          memory: '${SPARK_CONTAINER_MEMORY:-2G}'     # Defaults to 2G if not set
+          cpus: '${W2_CPUS:-1.5}'       # Defaults to 1.5 CPUs if not set
+          memory: '${W2_CONTAINER_MEMORY:-2G}'     # Defaults to 2G if not set
 
 
 networks:

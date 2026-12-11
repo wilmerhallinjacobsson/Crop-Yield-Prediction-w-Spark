@@ -1,0 +1,251 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/11 16:10:31 INFO SparkContext: Running Spark version 4.3.0
+26/12/11 16:10:31 INFO SparkContext: OS info Linux, 7.0.14-linuxkit, aarch64
+26/12/11 16:10:31 INFO SparkContext: Java version 21.0.13+9-LTS
+26/12/11 16:10:31 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/11 16:10:31 INFO ResourceUtils: ==============================================================
+26/12/11 16:10:31 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/11 16:10:31 INFO ResourceUtils: ==============================================================
+26/12/11 16:10:31 INFO SparkContext: Submitted application: crop_yield_worker2
+26/12/11 16:10:31 INFO SecurityManager: Changing view acls to: spark
+26/12/11 16:10:31 INFO SecurityManager: Changing modify acls to: spark
+26/12/11 16:10:31 INFO SecurityManager: Changing view acls groups to: spark
+26/12/11 16:10:31 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/11 16:10:31 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/11 16:10:31 INFO Utils: Successfully started service 'sparkDriver' on port 39919.
+26/12/11 16:10:31 INFO SparkEnv: Registering MapOutputTracker
+26/12/11 16:10:31 INFO SparkEnv: Registering BlockManagerMaster
+26/12/11 16:10:31 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/11 16:10:31 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/11 16:10:31 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/11 16:10:31 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-b45fefef-8f76-439f-8992-2623c6bacbb0
+26/12/11 16:10:31 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/11 16:10:31 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/11 16:10:31 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/11 16:10:31 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/11 16:10:31 INFO ResourceProfile: Limiting resource is cpus at 1 tasks per executor
+26/12/11 16:10:31 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/11 16:10:31 INFO SecurityManager: Changing view acls to: spark
+26/12/11 16:10:31 INFO SecurityManager: Changing modify acls to: spark
+26/12/11 16:10:31 INFO SecurityManager: Changing view acls groups to: spark
+26/12/11 16:10:31 INFO SecurityManager: Changing modify acls groups to: spark
+26/12/11 16:10:31 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/11 16:10:31 INFO StreamingShuffleManager: Using StreamingShuffleManager
+26/12/11 16:10:32 INFO StandaloneAppClient$ClientEndpoint: Connecting to master spark://spark-master:7077...
+26/12/11 16:10:32 INFO TransportClientFactory: Successfully created connection to spark-master/172.18.0.2:7077 after 12 ms (0 ms spent in bootstraps)
+26/12/11 16:10:32 INFO StandaloneSchedulerBackend: Connected to Spark cluster with app ID app-20261211161032-0000
+26/12/11 16:10:32 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 43503.
+26/12/11 16:10:32 INFO NettyBlockTransferService: Server created on spark-master:43503
+26/12/11 16:10:32 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/11 16:10:32 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, spark-master, 43503, None)
+26/12/11 16:10:32 INFO BlockManagerMasterEndpoint: Registering block manager spark-master:43503 with 434.4 MiB RAM, BlockManagerId(driver, spark-master, 43503, None)
+26/12/11 16:10:32 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, spark-master, 43503, None)
+26/12/11 16:10:32 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, spark-master, 43503, None)
+26/12/11 16:10:32 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261211161032-0000/0 on worker-20261211161022-172.18.0.4-45097 (172.18.0.4:45097) with 1 core(s)
+26/12/11 16:10:32 INFO StandaloneSchedulerBackend: Granted executor ID app-20261211161032-0000/0 on hostPort 172.18.0.4:45097 with 1 core(s), 1024.0 MiB RAM
+26/12/11 16:10:32 INFO StandaloneAppClient$ClientEndpoint: Executor updated: app-20261211161032-0000/0 is now RUNNING
+26/12/11 16:10:32 INFO StandaloneSchedulerBackend: SchedulerBackend is ready for scheduling beginning after reached minRegisteredResourcesRatio: 0.0
+Reading crop yield data from /opt/spark-data/worker2/data_2.csv
+Read 9414 rows from /opt/spark-data/worker2/data_2.csv
+Repartitioned dataset has 8 partitions
+Fold 1: train before 1999, validate on [1999, 2000, 2001]
+Fold 2: train before 2002, validate on [2002, 2004, 2005]
+Fold 3: train before 2006, validate on [2006, 2007, 2008]
+/opt/spark/python/lib/pyspark.zip/pyspark/util.py:473: UserWarning: Spark session is not provided. Tags will not be inherited.
+26/12/11 16:10:54 WARN DAGScheduler: Broadcasting large task binary with size 1360.7 KiB
+26/12/11 16:10:55 WARN DAGScheduler: Broadcasting large task binary with size 1946.3 KiB
+26/12/11 16:11:04 WARN DAGScheduler: Broadcasting large task binary with size 1410.9 KiB
+26/12/11 16:11:05 WARN DAGScheduler: Broadcasting large task binary with size 2.0 MiB
+26/12/11 16:11:12 WARN DAGScheduler: Broadcasting large task binary with size 1489.6 KiB
+26/12/11 16:11:13 WARN DAGScheduler: Broadcasting large task binary with size 2.2 MiB
+26/12/11 16:11:14 WARN DAGScheduler: Broadcasting large task binary with size 1360.7 KiB
+26/12/11 16:11:15 WARN DAGScheduler: Broadcasting large task binary with size 1946.3 KiB
+26/12/11 16:11:17 WARN DAGScheduler: Broadcasting large task binary with size 2.6 MiB
+26/12/11 16:11:18 WARN DAGScheduler: Broadcasting large task binary with size 3.3 MiB
+26/12/11 16:11:19 WARN DAGScheduler: Broadcasting large task binary with size 3.9 MiB
+26/12/11 16:11:20 WARN DAGScheduler: Broadcasting large task binary with size 4.4 MiB
+26/12/11 16:11:22 WARN DAGScheduler: Broadcasting large task binary with size 4.8 MiB
+26/12/11 16:11:28 WARN DAGScheduler: Broadcasting large task binary with size 1410.9 KiB
+26/12/11 16:11:29 WARN DAGScheduler: Broadcasting large task binary with size 2.0 MiB
+26/12/11 16:11:30 WARN DAGScheduler: Broadcasting large task binary with size 2.8 MiB
+26/12/11 16:11:31 WARN DAGScheduler: Broadcasting large task binary with size 3.6 MiB
+26/12/11 16:11:33 WARN DAGScheduler: Broadcasting large task binary with size 4.5 MiB
+26/12/11 16:11:34 WARN DAGScheduler: Broadcasting large task binary with size 5.2 MiB
+26/12/11 16:11:35 WARN DAGScheduler: Broadcasting large task binary with size 5.7 MiB
+26/12/11 16:11:42 WARN DAGScheduler: Broadcasting large task binary with size 1489.6 KiB
+26/12/11 16:11:42 WARN DAGScheduler: Broadcasting large task binary with size 2.2 MiB
+26/12/11 16:11:44 WARN DAGScheduler: Broadcasting large task binary with size 3.1 MiB
+26/12/11 16:11:45 WARN DAGScheduler: Broadcasting large task binary with size 4.0 MiB
+26/12/11 16:11:47 WARN DAGScheduler: Broadcasting large task binary with size 5.0 MiB
+26/12/11 16:11:48 WARN DAGScheduler: Broadcasting large task binary with size 6.0 MiB
+26/12/11 16:11:49 WARN DAGScheduler: Broadcasting large task binary with size 1078.6 KiB
+26/12/11 16:11:50 WARN DAGScheduler: Broadcasting large task binary with size 6.7 MiB
+26/12/11 16:11:51 WARN DAGScheduler: Broadcasting large task binary with size 1738.5 KiB
+26/12/11 16:11:55 WARN DAGScheduler: Broadcasting large task binary with size 2.6 MiB
+26/12/11 16:11:57 WARN DAGScheduler: Broadcasting large task binary with size 3.7 MiB
+26/12/11 16:12:02 WARN DAGScheduler: Broadcasting large task binary with size 1078.6 KiB
+26/12/11 16:12:04 WARN DAGScheduler: Broadcasting large task binary with size 1738.5 KiB
+26/12/11 16:12:05 WARN DAGScheduler: Broadcasting large task binary with size 2.6 MiB
+26/12/11 16:12:06 WARN DAGScheduler: Broadcasting large task binary with size 3.7 MiB
+26/12/11 16:12:09 WARN DAGScheduler: Broadcasting large task binary with size 5.0 MiB
+26/12/11 16:12:11 WARN DAGScheduler: Broadcasting large task binary with size 6.4 MiB
+26/12/11 16:12:14 WARN DAGScheduler: Broadcasting large task binary with size 7.7 MiB
+26/12/11 16:12:15 WARN DAGScheduler: Broadcasting large task binary with size 1108.7 KiB
+26/12/11 16:12:17 WARN DAGScheduler: Broadcasting large task binary with size 8.7 MiB
+26/12/11 16:12:18 WARN DAGScheduler: Broadcasting large task binary with size 1812.8 KiB
+26/12/11 16:12:22 WARN DAGScheduler: Broadcasting large task binary with size 9.5 MiB
+26/12/11 16:12:24 WARN DAGScheduler: Broadcasting large task binary with size 2.8 MiB
+26/12/11 16:12:29 WARN DAGScheduler: Broadcasting large task binary with size 4.0 MiB
+26/12/11 16:12:36 WARN DAGScheduler: Broadcasting large task binary with size 1108.7 KiB
+26/12/11 16:12:38 WARN DAGScheduler: Broadcasting large task binary with size 1812.8 KiB
+26/12/11 16:12:39 WARN DAGScheduler: Broadcasting large task binary with size 2.8 MiB
+26/12/11 16:12:42 WARN DAGScheduler: Broadcasting large task binary with size 4.0 MiB
+26/12/11 16:12:44 WARN DAGScheduler: Broadcasting large task binary with size 5.6 MiB
+26/12/11 16:12:47 WARN DAGScheduler: Broadcasting large task binary with size 7.3 MiB
+26/12/11 16:12:48 WARN DAGScheduler: Broadcasting large task binary with size 1115.2 KiB
+26/12/11 16:12:52 WARN DAGScheduler: Broadcasting large task binary with size 9.0 MiB
+26/12/11 16:12:53 WARN DAGScheduler: Broadcasting large task binary with size 1858.7 KiB
+26/12/11 16:12:58 WARN DAGScheduler: Broadcasting large task binary with size 10.4 MiB
+26/12/11 16:13:00 WARN DAGScheduler: Broadcasting large task binary with size 2.9 MiB
+26/12/11 16:13:05 WARN DAGScheduler: Broadcasting large task binary with size 11.5 MiB
+26/12/11 16:13:07 WARN DAGScheduler: Broadcasting large task binary with size 4.3 MiB
+26/12/11 16:13:18 WARN DAGScheduler: Broadcasting large task binary with size 1115.2 KiB
+26/12/11 16:13:19 WARN DAGScheduler: Broadcasting large task binary with size 1858.7 KiB
+26/12/11 16:13:21 WARN DAGScheduler: Broadcasting large task binary with size 2.9 MiB
+26/12/11 16:13:23 WARN DAGScheduler: Broadcasting large task binary with size 4.3 MiB
+26/12/11 16:13:25 WARN DAGScheduler: Broadcasting large task binary with size 6.1 MiB
+26/12/11 16:13:28 WARN DAGScheduler: Broadcasting large task binary with size 8.0 MiB
+26/12/11 16:13:31 WARN DAGScheduler: Broadcasting large task binary with size 10.0 MiB
+26/12/11 16:13:36 WARN DAGScheduler: Broadcasting large task binary with size 11.7 MiB
+26/12/11 16:13:40 WARN DAGScheduler: Broadcasting large task binary with size 13.2 MiB
+26/12/11 16:13:50 WARN DAGScheduler: Broadcasting large task binary with size 1207.9 KiB
+26/12/11 16:13:51 WARN DAGScheduler: Broadcasting large task binary with size 2034.9 KiB
+26/12/11 16:13:53 WARN DAGScheduler: Broadcasting large task binary with size 3.3 MiB
+26/12/11 16:13:56 WARN DAGScheduler: Broadcasting large task binary with size 5.0 MiB
+26/12/11 16:14:00 WARN DAGScheduler: Broadcasting large task binary with size 7.3 MiB
+26/12/11 16:14:02 WARN DAGScheduler: Broadcasting large task binary with size 1161.4 KiB
+26/12/11 16:14:10 WARN DAGScheduler: Broadcasting large task binary with size 1216.7 KiB
+26/12/11 16:14:11 WARN DAGScheduler: Broadcasting large task binary with size 2.0 MiB
+26/12/11 16:14:12 WARN DAGScheduler: Broadcasting large task binary with size 1207.9 KiB
+26/12/11 16:14:14 WARN DAGScheduler: Broadcasting large task binary with size 3.4 MiB
+26/12/11 16:14:15 WARN DAGScheduler: Broadcasting large task binary with size 2034.9 KiB
+26/12/11 16:14:18 WARN DAGScheduler: Broadcasting large task binary with size 5.3 MiB
+26/12/11 16:14:19 WARN DAGScheduler: Broadcasting large task binary with size 3.3 MiB
+26/12/11 16:14:20 WARN DAGScheduler: Broadcasting large task binary with size 1043.9 KiB
+26/12/11 16:14:23 WARN DAGScheduler: Broadcasting large task binary with size 7.9 MiB
+26/12/11 16:14:25 WARN DAGScheduler: Broadcasting large task binary with size 5.0 MiB
+26/12/11 16:14:27 WARN DAGScheduler: Broadcasting large task binary with size 1338.9 KiB
+26/12/11 16:14:32 WARN DAGScheduler: Broadcasting large task binary with size 7.3 MiB
+26/12/11 16:14:35 WARN DAGScheduler: Broadcasting large task binary with size 1161.4 KiB
+26/12/11 16:14:37 WARN DAGScheduler: Broadcasting large task binary with size 9.9 MiB
+26/12/11 16:14:42 WARN DAGScheduler: Broadcasting large task binary with size 1277.8 KiB
+26/12/11 16:14:44 WARN DAGScheduler: Broadcasting large task binary with size 12.6 MiB
+26/12/11 16:14:47 WARN DAGScheduler: Broadcasting large task binary with size 1217.4 KiB
+26/12/11 16:14:50 WARN DAGScheduler: Broadcasting large task binary with size 15.1 MiB
+26/12/11 16:14:54 WARN DAGScheduler: Broadcasting large task binary with size 1043.5 KiB
+26/12/11 16:14:56 WARN DAGScheduler: Broadcasting large task binary with size 17.1 MiB
+26/12/11 16:15:03 WARN DAGScheduler: Broadcasting large task binary with size 18.6 MiB
+26/12/11 16:15:03 WARN DAGScheduler: Broadcasting large task binary with size 1225.8 KiB
+26/12/11 16:15:10 WARN DAGScheduler: Broadcasting large task binary with size 2.1 MiB
+26/12/11 16:15:14 WARN DAGScheduler: Broadcasting large task binary with size 3.5 MiB
+26/12/11 16:15:17 WARN DAGScheduler: Broadcasting large task binary with size 5.7 MiB
+26/12/11 16:15:20 WARN DAGScheduler: Broadcasting large task binary with size 1180.3 KiB
+26/12/11 16:15:22 WARN DAGScheduler: Broadcasting large task binary with size 8.6 MiB
+26/12/11 16:15:25 WARN DAGScheduler: Broadcasting large task binary with size 1538.3 KiB
+26/12/11 16:15:31 WARN DAGScheduler: Broadcasting large task binary with size 1216.7 KiB
+26/12/11 16:15:33 WARN DAGScheduler: Broadcasting large task binary with size 2.0 MiB
+26/12/11 16:15:35 WARN DAGScheduler: Broadcasting large task binary with size 3.4 MiB
+26/12/11 16:15:39 WARN DAGScheduler: Broadcasting large task binary with size 5.3 MiB
+26/12/11 16:15:40 WARN DAGScheduler: Broadcasting large task binary with size 1043.9 KiB
+26/12/11 16:15:41 WARN DAGScheduler: Broadcasting large task binary with size 7.9 MiB
+26/12/11 16:15:44 WARN DAGScheduler: Broadcasting large task binary with size 1338.9 KiB
+26/12/11 16:15:46 WARN DAGScheduler: Broadcasting large task binary with size 11.0 MiB
+26/12/11 16:15:49 WARN DAGScheduler: Broadcasting large task binary with size 1537.0 KiB
+26/12/11 16:15:50 WARN DAGScheduler: Broadcasting large task binary with size 14.3 MiB
+26/12/11 16:15:54 WARN DAGScheduler: Broadcasting large task binary with size 1577.5 KiB
+26/12/11 16:15:56 WARN DAGScheduler: Broadcasting large task binary with size 17.5 MiB
+26/12/11 16:16:00 WARN DAGScheduler: Broadcasting large task binary with size 1440.0 KiB
+26/12/11 16:16:03 WARN DAGScheduler: Broadcasting large task binary with size 20.3 MiB
+26/12/11 16:16:07 WARN DAGScheduler: Broadcasting large task binary with size 1162.4 KiB
+26/12/11 16:16:08 WARN DAGScheduler: Broadcasting large task binary with size 22.4 MiB
+26/12/11 16:16:15 WARN DAGScheduler: Broadcasting large task binary with size 1225.8 KiB
+26/12/11 16:16:16 WARN DAGScheduler: Broadcasting large task binary with size 2.1 MiB
+26/12/11 16:16:17 WARN DAGScheduler: Broadcasting large task binary with size 3.5 MiB
+26/12/11 16:16:19 WARN DAGScheduler: Broadcasting large task binary with size 5.7 MiB
+26/12/11 16:16:20 WARN DAGScheduler: Broadcasting large task binary with size 1180.3 KiB
+26/12/11 16:16:21 WARN DAGScheduler: Broadcasting large task binary with size 8.6 MiB
+26/12/11 16:16:23 WARN DAGScheduler: Broadcasting large task binary with size 1538.3 KiB
+26/12/11 16:16:25 WARN DAGScheduler: Broadcasting large task binary with size 12.1 MiB
+26/12/11 16:16:28 WARN DAGScheduler: Broadcasting large task binary with size 1812.6 KiB
+26/12/11 16:16:29 WARN DAGScheduler: Broadcasting large task binary with size 16.1 MiB
+26/12/11 16:16:33 WARN DAGScheduler: Broadcasting large task binary with size 1907.3 KiB
+26/12/11 16:16:34 WARN DAGScheduler: Broadcasting large task binary with size 20.0 MiB
+26/12/11 16:16:38 WARN DAGScheduler: Broadcasting large task binary with size 1809.0 KiB
+26/12/11 16:16:41 WARN DAGScheduler: Broadcasting large task binary with size 23.6 MiB
+26/12/11 16:16:45 WARN DAGScheduler: Broadcasting large task binary with size 1538.6 KiB
+26/12/11 16:16:47 WARN DAGScheduler: Broadcasting large task binary with size 26.4 MiB
+26/12/11 16:16:51 WARN DAGScheduler: Broadcasting large task binary with size 1139.5 KiB
+[random_forest] Best average CV RMSE: 22389.474288957426
+{'numTrees': 100, 'maxDepth': 15}
+26/12/11 16:16:59 WARN DAGScheduler: Broadcasting large task binary with size 1244.4 KiB
+26/12/11 16:17:01 WARN DAGScheduler: Broadcasting large task binary with size 2.1 MiB
+26/12/11 16:17:02 WARN DAGScheduler: Broadcasting large task binary with size 3.6 MiB
+26/12/11 16:17:06 WARN DAGScheduler: Broadcasting large task binary with size 5.8 MiB
+26/12/11 16:17:09 WARN DAGScheduler: Broadcasting large task binary with size 1238.3 KiB
+26/12/11 16:17:11 WARN DAGScheduler: Broadcasting large task binary with size 8.9 MiB
+26/12/11 16:17:15 WARN DAGScheduler: Broadcasting large task binary with size 1674.2 KiB
+26/12/11 16:17:18 WARN DAGScheduler: Broadcasting large task binary with size 12.8 MiB
+26/12/11 16:17:23 WARN DAGScheduler: Broadcasting large task binary with size 2039.4 KiB
+26/12/11 16:17:27 WARN DAGScheduler: Broadcasting large task binary with size 17.4 MiB
+26/12/11 16:17:33 WARN DAGScheduler: Broadcasting large task binary with size 2.2 MiB
+26/12/11 16:17:36 WARN DAGScheduler: Broadcasting large task binary with size 22.1 MiB
+26/12/11 16:17:42 WARN DAGScheduler: Broadcasting large task binary with size 2.1 MiB
+26/12/11 16:17:44 WARN DAGScheduler: Broadcasting large task binary with size 26.4 MiB
+26/12/11 16:17:46 WARN DAGScheduler: Broadcasting large task binary with size 1914.1 KiB
+26/12/11 16:17:48 WARN DAGScheduler: Broadcasting large task binary with size 30.0 MiB
+26/12/11 16:17:50 WARN DAGScheduler: Broadcasting large task binary with size 1516.8 KiB
+[random_forest] Test r2: 0.8856
+[random_forest] Test rmse: 30320.6408
+[random_forest] Test mae: 15836.2853
+Fold 1: train before 1999, validate on [1999, 2000, 2001]
+Fold 2: train before 2002, validate on [2002, 2004, 2005]
+Fold 3: train before 2006, validate on [2006, 2007, 2008]
+26/12/11 16:17:53 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+26/12/11 16:17:53 WARN Instrumentation: [edf204c7] regParam is zero, which might cause numerical instability and overfitting.
+26/12/11 16:17:53 WARN Instrumentation: [61d5e097] regParam is zero, which might cause numerical instability and overfitting.
+netlib-blas: JNI_OnLoad: dlopen(libblas.so.3) failed: libblas.so.3: cannot open shared object file: No such file or directory
+netlib-lapack: JNI_OnLoad: dlopen(liblapack.so.3) failed: liblapack.so.3: cannot open shared object file: No such file or directory
+26/12/11 16:17:54 WARN Instrumentation: [edf204c7] Cholesky solver failed due to singular covariance matrix. Retrying with Quasi-Newton solver.
+26/12/11 16:17:54 WARN Instrumentation: [61d5e097] Cholesky solver failed due to singular covariance matrix. Retrying with Quasi-Newton solver.
+26/12/11 16:17:54 ERROR LBFGS: Failure! Resetting history: breeze.optimize.FirstOrderException: Line search zoom failed
+26/12/11 16:17:54 ERROR LBFGS: Failure! Resetting history: breeze.optimize.FirstOrderException: Line search zoom failed
+26/12/11 16:17:54 ERROR LBFGS: Failure again! Giving up and returning. Maybe the objective is just poorly behaved?
+26/12/11 16:17:54 ERROR LBFGS: Failure again! Giving up and returning. Maybe the objective is just poorly behaved?
+26/12/11 16:17:55 WARN Instrumentation: [ea16e81c] regParam is zero, which might cause numerical instability and overfitting.
+26/12/11 16:17:55 WARN Instrumentation: [71ffd17e] regParam is zero, which might cause numerical instability and overfitting.
+26/12/11 16:17:55 WARN Instrumentation: [ea16e81c] Cholesky solver failed due to singular covariance matrix. Retrying with Quasi-Newton solver.
+26/12/11 16:17:56 WARN Instrumentation: [71ffd17e] Cholesky solver failed due to singular covariance matrix. Retrying with Quasi-Newton solver.
+26/12/11 16:17:56 WARN Instrumentation: [6d2d26cc] regParam is zero, which might cause numerical instability and overfitting.
+26/12/11 16:17:56 WARN Instrumentation: [cdff28f4] regParam is zero, which might cause numerical instability and overfitting.
+26/12/11 16:17:56 WARN Instrumentation: [6d2d26cc] Cholesky solver failed due to singular covariance matrix. Retrying with Quasi-Newton solver.
+26/12/11 16:17:56 ERROR LBFGS: Failure! Resetting history: breeze.optimize.FirstOrderException: Line search zoom failed
+26/12/11 16:17:56 ERROR LBFGS: Failure again! Giving up and returning. Maybe the objective is just poorly behaved?
+26/12/11 16:17:56 WARN Instrumentation: [cdff28f4] Cholesky solver failed due to singular covariance matrix. Retrying with Quasi-Newton solver.
+26/12/11 16:17:56 ERROR LBFGS: Failure! Resetting history: breeze.optimize.FirstOrderException: Line search zoom failed
+26/12/11 16:17:56 ERROR LBFGS: Failure again! Giving up and returning. Maybe the objective is just poorly behaved?
+26/12/11 16:17:57 WARN Instrumentation: [ede789e0] regParam is zero, which might cause numerical instability and overfitting.
+26/12/11 16:17:58 WARN Instrumentation: [ede789e0] Cholesky solver failed due to singular covariance matrix. Retrying with Quasi-Newton solver.
+26/12/11 16:17:58 ERROR LBFGS: Failure! Resetting history: breeze.optimize.FirstOrderException: Line search zoom failed
+26/12/11 16:17:58 ERROR LBFGS: Failure again! Giving up and returning. Maybe the objective is just poorly behaved?
+26/12/11 16:17:58 WARN Instrumentation: [48934765] regParam is zero, which might cause numerical instability and overfitting.
+26/12/11 16:17:58 WARN Instrumentation: [48934765] Cholesky solver failed due to singular covariance matrix. Retrying with Quasi-Newton solver.
+26/12/11 16:17:59 WARN Instrumentation: [ecc40d03] regParam is zero, which might cause numerical instability and overfitting.
+26/12/11 16:17:59 WARN Instrumentation: [ecc40d03] Cholesky solver failed due to singular covariance matrix. Retrying with Quasi-Newton solver.
+26/12/11 16:17:59 ERROR LBFGS: Failure! Resetting history: breeze.optimize.FirstOrderException: Line search zoom failed
+26/12/11 16:17:59 ERROR LBFGS: Failure again! Giving up and returning. Maybe the objective is just poorly behaved?
+[linear_regression] Best average CV RMSE: 40827.48046501439
+{'regParam': 1.0, 'elasticNetParam': 1.0}
+[linear_regression] Test r2: 0.7167
+[linear_regression] Test rmse: 47706.6522
+[linear_regression] Test mae: 31748.0271

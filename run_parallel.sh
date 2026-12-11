@@ -2,6 +2,9 @@
 nodes=(master worker1 worker2)
 pids=()
 
+# For running node_job.py
+# addressing Part 2, task 1
+
 for node in "${nodes[@]}"; do
   docker exec bd-spark-master /opt/spark/bin/spark-submit \
     --master spark://spark-master:7077 --deploy-mode client \
