@@ -3,11 +3,14 @@ set -e
 # TO RUN IT:
 #   bash spark_cluster_init.sh
 
-# -- 1.2 CLUSTER RESOURCE ALLOCATION ---
-export SPARK_WORKER_CPUS="1.5"
-export SPARK_CONTAINER_MEMORY="2G"
+# Importing .env variables
+if [ -f .env ]; then
+  set -a
+  source .env
+  set +a
+fi
 
-echo "Using Resource Limits -> CPUs: $SPARK_WORKER_CPUS | RAM: $SPARK_CONTAINER_MEMORY"
+echo "Using Resource Limits -> Cores: ${SPARK_WORKER_CORES:-unset} | CPUs: ${SPARK_WORKER_CPUS:-unset} | Worker RAM: ${SPARK_WORKER_MEMORY:-unset} | Container RAM: ${SPARK_CONTAINER_MEMORY:-unset}"
 
 echo "Cleaning up old containers..."
 docker-compose down --remove-orphans
