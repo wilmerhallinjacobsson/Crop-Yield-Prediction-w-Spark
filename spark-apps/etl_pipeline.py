@@ -70,7 +70,7 @@ def repartition(spark, df):
     return repart_df
 
 """
-Round-robin partition 
+# Round-robin partition 
     df.createOrReplaceTempView("raw_yield")
     repart_df = spark.sql("SELECT /*+ REPARTITION(8) */ * FROM raw_yield")
     print(f"Repartitioned dataset has {repart_df.rdd.getNumPartitions()} partitions")
