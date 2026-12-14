@@ -1,146 +1,180 @@
 # Crop Yield Prediction with Apache Spark
 
-A collaborative university project for **Big Data Analytics on Cloud Computing Infrastructures**, leveraging containerized Apache Spark via Docker for distributed data processing, Spark SQL ETL pipelines, MLlib machine learning, resource tuning, and concurrent workload analysis.
+A collaborative university project for **Big Data Analytics on Cloud Computing Infrastructures**, using containerized Apache Spark via Docker for distributed ETL, Spark MLlib model training, resource tuning, and concurrent workload analysis.
 
-The Crop Yield dataset is sourced from [Kaggle](https://www.kaggle.com/datasets/patelris/crop-yield-prediction-dataset/data).
+The dataset is sourced from Kaggle: [Crop Yield Prediction Dataset](https://www.kaggle.com/datasets/patelris/crop-yield-prediction-dataset/data) (`yield_df.csv`).
 
 ---
 
-## Project Architecture & Assignment Mapping
+## Project Scenarios
 
-This repository implements both mandatory parts of the distributed Spark project:
+1. **Part 1 — Distributed Data Processing, MLlib Pipeline & Resource Tuning:**
+   * **Dockerized Spark Cluster (`docker-compose.yml`, `Dockerfile`):** 1 Spark Master (`bd-spark-master`) and 2 Spark Workers (`bd-spark-worker-1`, `bd-spark-worker-2`) built on `apache/spark:python3` with `numpy` installed and per-worker CPU/memory limits.
+   * **Manual Data Splitting & Unified Loading (`data_setup.py`, `etl_pipeline.py`):** Splits `yield_df.csv` evenly across `spark-data/master/data_0.csv`, `spark-data/worker1/data_1.csv`, and `spark-data/worker2/data_2.csv`, then unions, hash-repartitions (`8` partitions by `area, item, year`), caches, and deduplicates/aggregates records via Spark SQL.
+   * **Dual-Model Spark MLlib Pipeline (`ml_pipeline.py`):** Uses a chronological 80/20 year-based train/test split and 3-fold expanding-window temporal cross-validation (`ThreadPoolExecutor`) to tune and evaluate both **Random Forest** and **Linear Regression** models on `r2`, `rmse`, and `mae`.
+   * **Resource Tuning & Benchmarking (`main.py`, `submit_job.sh`, `run_experiments.sh`):** Tunes driver/executor memory, executor cores, `spark.sql.shuffle.partitions`, Adaptive Query Execution (AQE), and `spark.locality.wait=0s`, logging execution timings, metrics, and live cluster/Docker resource metadata to `spark-apps/timings.csv`.
 
-1. **Part 1 — Distributed Data Processing & Machine Learning Pipeline:**
-   * **Cluster Setup:** 1 Spark Master node and 2 Spark Worker nodes orchestrated via Docker Compose with configurable CPU cores and memory limits.
-   * **Manual Data Splitting & Unified Loading:** The dataset is partitioned across `spark-data/master/`, `spark-data/worker1/`, and `spark-data/worker2/` (`data_setup.py`), then loaded and unified across nodes during distributed execution.
-   * **Spark SQL ETL (`etl_pipeline.py`):** Performs distributed repartitioning, cleaning, filtering, and aggregation grouped by `area`, `item`, and `year`.
-   * **Spark MLlib Pipeline & Hyperparameter Tuning (`ml_pipeline.py`):** Applies chronological `year`-based train/test and cross-validation splits, string indexing/encoding, feature vector assembly, and a `RandomForestRegressor` tuned via `ParamGrid` (`numTrees`, `maxDepth`).
-   * **Resource Management & Monitoring:** Supports tuning executor memory, driver memory, worker cores, shuffle partitions (`spark.sql.shuffle.partitions`), Adaptive Query Execution (AQE), and scheduling latency (`spark.locality.wait=0s`), monitored via the Spark Web UI and logged to `timings.csv`.
-
-2. **Part 2 — Comparing Distributed ML vs. Simultaneous Per-Node ML:**
-   * **Simultaneous Per-Node Jobs (`run_parallel.sh` & `node_job.py`):** Executes three independent Spark ML training jobs concurrently on the Master, Worker 1, and Worker 2 nodes, each training exclusively on its local data partition and outputting metrics/timings to `results_master.csv`, `results_worker1.csv`, and `results_worker2.csv`.
-   * **Unified Distributed Job (`submit_job.sh` & `main.py`):** Trains the distributed ML model across the unified dataset spread over all cluster nodes, enabling direct comparison of model performance, training time, and resource utilization against the simultaneous per-node runs.
+2. **Part 2 — Concurrent Workload Comparison:**
+   * **Task 1 — Simultaneous Per-Node Jobs (`run_parallel.sh`, `node_job.py`):** Submits three concurrent Spark jobs targeting the isolated `master`, `worker1`, and `worker2` data partitions. Each job trains both Random Forest and Linear Regression on its local slice and writes results to `spark-apps/results_<node>.csv` (logs in `log_<node>.txt`).
+   * **Task 2 — Simultaneous Distributed Jobs on Unified Data (`run_unified.sh`, `unified_job_part2_2.py`):** Submits two concurrent distributed Spark jobs on the full unified dataset—one for Random Forest and one for Linear Regression—sharing the cluster simultaneously and writing results to `spark-apps/results_unified_<model>.csv` (logs in `log_unified_<model>.txt`).
 
 ---
 
 ## Prerequisites
 
-1. **Docker Desktop** (Make sure it is open and running before executing scripts).
-2. **(For Windows)** Git Bash / Ubuntu (WSL).
-3. **(macOS/Linux)** Native Unix terminal.
+1. **Docker Desktop** (running before executing cluster scripts).
+2. **Python >= 3.12** (for running `data_setup.py` locally).
+3. **Bash shell:** Native terminal on macOS/Linux, or Git Bash / WSL on Windows.
 
 ---
 
 ## Getting Started
 
-### 1. Environment & Resource Configuration
+### 1. Optional Resource Configuration (`.env`)
 
-Copy `env.txt` to `.env` to configure worker CPU cores, worker memory, and container memory limits before starting the cluster:
+`docker-compose.yml` uses sensible defaults out of the box. To customize worker CPU and memory allocations, create a `.env` file in the project root:
 
-```bash
-cp env.txt .env
+```env
+# Worker 1
+W1_CORES=1
+W1_MEMORY=1G
+W1_CPUS=1.5
+W1_CONTAINER_MEMORY=2G
+
+# Worker 2
+W2_CORES=1
+W2_MEMORY=1G
+W2_CPUS=1.5
+W2_CONTAINER_MEMORY=2G
 ```
 
-Key variables in `.env`:
-* `SPARK_WORKER_CORES` — CPU cores allocated to each Spark worker.
-* `SPARK_WORKER_MEMORY` — Memory allocated to each Spark worker executor pool.
-* `SPARK_CONTAINER_MEMORY` — Total Docker container memory limit per worker.
+| Variable | Default | Description |
+| :--- | :--- | :--- |
+| `W1_CORES` / `W2_CORES` | `1` | Spark worker core pool (`SPARK_WORKER_CORES`) |
+| `W1_MEMORY` / `W2_MEMORY` | `1G` | Spark worker executor memory pool (`SPARK_WORKER_MEMORY`) |
+| `W1_CPUS` / `W2_CPUS` | `1.5` | Docker container CPU limit |
+| `W1_CONTAINER_MEMORY` / `W2_CONTAINER_MEMORY` | `2G` | Docker container RAM limit |
+
+> **Note for Part 2:** `run_parallel.sh` and `run_unified.sh` request `2g` executor memory and `2` executor cores per job, so increase `W1_*` / `W2_*` in `.env` accordingly when running concurrent Part 2 experiments.
 
 ### 2. Dataset Setup (Manual Splitting Across Nodes)
 
-Raw data is not tracked in Git. Follow these steps to download and manually split the dataset across the Master, Worker 1, and Worker 2 directories:
+Raw CSV data is not tracked in Git. Download and split `yield_df.csv` into three equal partitions:
 
-#### A. Kaggle Credentials (One-time setup)
-1. Go to [kaggle.com/settings](https://www.kaggle.com/settings).
-2. Under the **API** section, click **Create New Token** (or copy your Access Token).
-3. On Linux/WSL/macOS, place the token in:
-```bash
-mkdir -p ~/.kaggle
-echo "YOUR_KGAT_TOKEN" > ~/.kaggle/access_token
-chmod 600 ~/.kaggle/access_token
-```
+#### A. Configure Kaggle Credentials (One-time)
+1. Go to [kaggle.com/settings](https://www.kaggle.com/settings) and create an API token under the **API** section.
+2. Save your credentials under `~/.kaggle/` (e.g., `~/.kaggle/access_token` or `~/.kaggle/kaggle.json` with `chmod 600`).
 
-#### B. Create a Virtual Environment & Install Packages
+#### B. Create a Virtual Environment & Install Dependencies
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 pip install -r data-setup-requirements.txt
 ```
 
-#### C. Run the Data Setup Script
-Downloads the dataset and splits it into three partitions (`spark-data/master/`, `spark-data/worker1/`, and `spark-data/worker2/`):
+#### C. Download & Split the Dataset
 ```bash
 python data_setup.py
 ```
+
+This creates:
+* `spark-data/master/data_0.csv`
+* `spark-data/worker1/data_1.csv`
+* `spark-data/worker2/data_2.csv`
 
 ---
 
 ## Spark Cluster Setup & Monitoring
 
-### 1. Start the Spark Cluster
-Build the Python-enabled Spark image and launch the Master and 2 Worker containers in the background:
+### Start the Cluster
+Builds the Docker image, cleans up old containers, and starts the Master and both Worker containers in detached mode:
+
 ```bash
 bash spark_cluster_init.sh
 ```
 
-### 2. Monitor via Spark Web UI
-Track active workers, task distribution, executor memory usage, and CPU utilization in real time:
-* **Spark Master Web UI:** [http://localhost:8080](http://localhost:8080)
+### Verify Cluster Connectivity (Optional)
+Run the smoke-test job to confirm job submission works:
+
+```bash
+bash submit_job.sh test_job.py
+```
+
+### Monitor via Spark Web UIs
+* **Spark Master Web UI:** [http://localhost:8080](http://localhost:8080) (workers, core/memory usage, running & completed applications)
+* **Spark Application Web UI:** [http://localhost:4040](http://localhost:4040) (active job stages, tasks, and DAGs while a job is running)
+* **Spark Master RPC:** `spark://spark-master:7077` (port `7077`)
 
 ---
 
-## Part 1: Running the Distributed ETL & ML Pipeline
+## Part 1: Distributed ETL, ML Pipeline & Resource Tuning
 
-### Pipeline Overview (`spark-apps/`)
-* **`main.py`**: Entry point that executes both the ETL and ML pipelines on the unified dataset, measures stage execution durations, and records Spark cluster configuration metadata.
-* **`etl_pipeline.py`**: Reads the partitioned data across nodes, applies Spark SQL transformations, cleans records, and aggregates features by `area`, `item`, and `year`.
+### Pipeline Details (`spark-apps/`)
+* **`etl_pipeline.py`**:
+  * Reads all three CSV partitions with an explicit schema (`area`, `item`, `year`, `hg_ha_yield`, `average_rain_fall_mm_per_year`, `pesticides_tonnes`, `avg_temp`) in `PERMISSIVE` mode and unions them.
+  * Hash-repartitions into `8` partitions by `(area, item, year)` using a Spark SQL `/*+ REPARTITION(8, area, item, year) */` hint and caches the result.
+  * Deduplicates records via `GROUP BY area, item, year`, averaging the numeric target and feature columns.
 * **`ml_pipeline.py`**:
-  * Splits data chronologically by `year` into training and test sets, and performs temporal cross-validation (ensuring validation sets always evaluate on later years than training sets).
-  * Builds a Spark MLlib `Pipeline` converting categorical string columns to numeric indices and assembling feature vectors.
-  * Trains a `RandomForestRegressor` with cross-validated `ParamGrid` search over `numTrees` and `maxDepth`, returning model metadata and evaluation metrics.
-* **`test_job.py`**: Minimal PySpark script for verifying cluster connectivity and job submission.
+  * **Train/Test Split:** Chronological split on distinct `year` values (first ~80% for training, last ~20% for testing).
+  * **Random Forest (`random_forest`):** `StringIndexer` (`area`, `item`) → `VectorAssembler` → `RandomForestRegressor` (`seed=11`). Grid search over `numTrees ∈ {25, 50, 100}` and `maxDepth ∈ {5, 10, 15}`.
+  * **Linear Regression (`linear_regression`):** `StringIndexer` → `OneHotEncoder` → `VectorAssembler` → `StandardScaler(withMean=False)` → `LinearRegression(maxIter=100)`. Grid search over `regParam ∈ {0.0, 0.01, 0.1, 1.0}` and `elasticNetParam ∈ {0.0, 0.5, 1.0}`.
+  * **Validation & Evaluation:** 3-fold time-based expanding-window CV executed concurrently via `ThreadPoolExecutor(max_workers=2)` (selecting lowest average CV RMSE), followed by a full training refit and test-set scoring (`r2`, `rmse`, `mae`).
+* **`main.py`**:
+  * Runs `etl_pipeline` once, then sequentially trains and evaluates both `random_forest` and `linear_regression`.
+  * Queries `http://spark-master:8080/json/` and Docker worker limits (`spark.experiment.worker1` / `worker2`) and appends one row per model to `spark-apps/timings.csv`.
 
-### Submitting a Distributed Job with Resource Flags
-Place PySpark scripts inside `spark-apps/` (bind-mounted into the containers) and submit jobs with custom resource allocations:
-
+### Submitting a Job with Custom Resources
 ```bash
-bash submit_job.sh main.py [DRIVER_MEMORY] [EXECUTOR_MEMORY] [SHUFFLE_PARTITIONS] [ADAPTIVE_ENABLED]
+bash submit_job.sh <JOB_NAME.py> [DRIVER_MEM_GB] [EXECUTOR_MEM_GB] [SHUFFLE_PARTITIONS] [ADAPTIVE_ENABLED] [EXECUTOR_CORES] [TOTAL_EXECUTOR_CORES]
 ```
 
-* **Locality Optimization:** `submit_job.sh` sets `spark.locality.wait=0s` (overriding Spark's default `3s`) to minimize task scheduling delays.
-* **Benchmark Logging:** Each submission captures worker/master configuration info and appends execution times to `timings.csv`.
+**Defaults:** `DRIVER_MEM_GB=2`, `EXECUTOR_MEM_GB=1`, `SHUFFLE_PARTITIONS=200`, `ADAPTIVE_ENABLED=true`, `EXECUTOR_CORES=1`, `TOTAL_EXECUTOR_CORES=4`, `spark.locality.wait=0s`.
 
-### Tuning Shuffle Partitions (`run_experiments.sh`)
-To systematically evaluate the impact of `spark.sql.shuffle.partitions` on execution time and parallelism:
+**Example:**
+```bash
+bash submit_job.sh main.py 2 2 8 false 2 4
+```
+
+### Running the Shuffle Partition Benchmark (`run_experiments.sh`)
+Executes 3 repeated trials comparing the AQE-enabled baseline (`200` shuffle partitions, `adaptive=true`) against fixed shuffle partition counts (`2`, `4`, `8`, `16`, `200` with `adaptive=false`) using `2g` driver and `2g` executor memory:
+
 ```bash
 bash run_experiments.sh
 ```
 
+Results accumulate in `spark-apps/timings.csv`.
+
 ---
 
-## Part 2: Comparing Distributed ML vs. Simultaneous Per-Node ML
+## Part 2: Concurrent Machine Learning Experiments
 
-To compare training separate models concurrently on each node's local data partition against training a single distributed model on the unified dataset:
+### Task 1: Simultaneous Per-Node ML Jobs (`run_parallel.sh`)
+Launches three concurrent `spark-submit` jobs (`node_job.py`) for `master`, `worker1`, and `worker2` (`1g` driver, `2g` executor, `2` executor cores, `spark.cores.max=2`, `8` shuffle partitions):
 
-### 1. Run Simultaneous Jobs on Each Node
-Execute `run_parallel.sh`, which uses `docker exec` to launch `node_job.py` simultaneously on the **Master**, **Worker 1**, and **Worker 2** containers:
 ```bash
 bash run_parallel.sh
 ```
-* Each node trains an independent model solely on its local slice of `spark-data/`.
-* Execution times, partition row counts, and evaluation metrics are written to `results_master.csv`, `results_worker1.csv`, and `results_worker2.csv`.
 
-### 2. Compare Against the Unified Distributed Model
-Compare the per-node CSV outputs (`results_*.csv`) and Spark Web UI resource metrics against the unified distributed pipeline runs recorded in `timings.csv` (from `main.py` / `submit_job.sh`) across three dimensions:
-* **Model Performance:** Evaluation metrics on unified cross-year data vs. isolated node partitions.
-* **Training Time:** Wall-clock execution time of 3 concurrent local jobs vs. 1 distributed job.
-* **Resource Utilization:** CPU contention and executor memory footprint observed in the Spark Web UI.
+* Each job loads only its assigned CSV partition, runs preprocessing/repartitioning, and trains both `random_forest` and `linear_regression`.
+* **Outputs:** `spark-apps/results_master.csv`, `spark-apps/results_worker1.csv`, `spark-apps/results_worker2.csv`.
+* **Logs:** `log_master.txt`, `log_worker1.txt`, `log_worker2.txt`.
+
+### Task 2: Simultaneous Distributed ML Jobs on the Unified Dataset (`run_unified.sh`)
+Launches two concurrent distributed `spark-submit` jobs (`unified_job_part2_2.py`) sharing the cluster on the full unified dataset—`random_forest` (`2g` driver) and `linear_regression` (`1g` driver)—each with `2g` executor memory, `2` executor cores, `spark.cores.max=4`, and `8` shuffle partitions:
+
+```bash
+bash run_unified.sh
+```
+
+* **Outputs:** `spark-apps/results_unified_random_forest.csv`, `spark-apps/results_unified_linear_regression.csv`.
+* **Logs:** `log_unified_random_forest.txt`, `log_unified_linear_regression.txt`.
 
 ---
 
 ## Stopping the Cluster
 
-When finished, shut down and remove the cluster containers:
+Shut down and remove all Spark containers and the bridge network:
+
 ```bash
 docker-compose down
 ```
@@ -151,33 +185,33 @@ docker-compose down
 
 ```text
 Crop-Yield-Prediction-w-Spark/
-│
-├── spark-apps/                 # PySpark scripts/jobs (bind-mounted to containers)
-│   ├── main.py                 # Part 1 entrypoint: runs ETL & ML pipelines + timing logs
-│   ├── etl_pipeline.py         # Spark SQL preprocessing & grouping (area, item, year)
-│   ├── ml_pipeline.py          # Temporal split, MLlib Pipeline, RandomForest & ParamGrid CV
-│   ├── node_job.py             # Part 2 standalone training job executed per node
-│   └── test_job.py             # Smoke-test script for Spark job submission
-├── spark-data/                 # Manually partitioned datasets (bind-mounted, Git-ignored)
-│   ├── master/                 # Partition 0 (Master node slice)
-│   ├── worker1/                # Partition 1 (Worker 1 slice)
-│   └── worker2/                # Partition 2 (Worker 2 slice)
-│
-├── exploration.ipynb           # Exploratory data analysis notebook
-├── exploration_data.ipynb      # Additional dataset exploration notebook
-├── data_setup.py               # Downloads Kaggle dataset and splits across node folders
-├── data-setup-requirements.txt # Python dependencies for data setup
-├── docker-compose.yml          # Spark Master & 2 Worker definitions with resource limits
-├── Dockerfile                  # Spark container image with Python pre-installed
-├── env.txt                     # Template for .env (worker cores & memory settings)
-├── pyproject.toml              # Project metadata & dependencies
-├── run_experiments.sh          # Sweeps shuffle partition settings via submit_job.sh
-├── run_parallel.sh             # Launches node_job.py concurrently across all 3 nodes
-├── spark_cluster_init.sh       # Builds image and starts the Spark cluster
-├── submit_job.sh               # Submits Spark jobs with memory, partition, and AQE flags
-├── results_master.csv          # Part 2 parallel run output for Master node
-├── results_worker1.csv         # Part 2 parallel run output for Worker 1 node
-├── results_worker2.csv         # Part 2 parallel run output for Worker 2 node
-├── timings.csv                 # Part 1 execution benchmarks and cluster config logs
+├── spark-apps/                            # Bind-mounted to /opt/spark-apps inside containers
+│   ├── etl_pipeline.py                    # Schema extraction, union, hash repartitioning, SQL deduplication
+│   ├── ml_pipeline.py                     # Temporal split/CV, Random Forest & Linear Regression pipelines
+│   ├── main.py                            # Part 1 entrypoint: ETL + both models + resource/timing logging
+│   ├── node_job.py                        # Part 2 Task 1: single-partition training job for both models
+│   ├── unified_job_part2_2.py             # Part 2 Task 2: unified-dataset job for a selected model
+│   ├── test_job.py                        # Minimal cluster connectivity smoke test
+│   ├── timings.csv                        # Generated: Part 1 benchmarks & cluster resource logs
+│   ├── results_<node>.csv                 # Generated: Part 2 Task 1 per-node results
+│   └── results_unified_<model>.csv        # Generated: Part 2 Task 2 concurrent unified results
+├── spark-data/                            # Bind-mounted to /opt/spark-data (Git-ignored)
+│   ├── master/data_0.csv                  # Partition 0
+│   ├── worker1/data_1.csv                 # Partition 1
+│   └── worker2/data_2.csv                 # Partition 2
+├── Dockerfile                             # apache/spark:python3 + numpy
+├── docker-compose.yml                     # 1 Master + 2 Workers with W1_*/W2_* resource limits
+├── data_setup.py                          # Downloads yield_df.csv via kagglehub and splits into 3 parts
+├── data-setup-requirements.txt            # Local Python dependencies (kagglehub, pandas, pyspark)
+├── pyproject.toml                         # Project metadata (Python >= 3.12)
+├── spark_cluster_init.sh                  # Rebuilds and launches the Spark Docker cluster
+├── submit_job.sh                          # Submits Spark jobs with resource, AQE & locality settings
+├── run_experiments.sh                     # Part 1 shuffle-partition and AQE benchmark sweep
+├── run_parallel.sh                        # Part 2 Task 1 concurrent per-node launcher
+├── run_unified.sh                         # Part 2 Task 2 concurrent unified-model launcher
+├── exploration.ipynb                      # Exploratory data analysis notebook
+├── exploration_data.ipynb                 # Additional dataset exploration notebook
+├── log_*.txt                              # Captured stdout/stderr logs from Part 2 parallel runs
+├── CHANGE_LOG.md                          # Development change log
 └── README.md
 ```
