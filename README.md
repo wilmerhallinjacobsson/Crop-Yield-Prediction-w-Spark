@@ -48,15 +48,6 @@ W2_CPUS=1.5
 W2_CONTAINER_MEMORY=2G
 ```
 
-| Variable | Default | Description |
-| :--- | :--- | :--- |
-| `W1_CORES` / `W2_CORES` | `1` | Spark worker core pool (`SPARK_WORKER_CORES`) |
-| `W1_MEMORY` / `W2_MEMORY` | `1G` | Spark worker executor memory pool (`SPARK_WORKER_MEMORY`) |
-| `W1_CPUS` / `W2_CPUS` | `1.5` | Docker container CPU limit |
-| `W1_CONTAINER_MEMORY` / `W2_CONTAINER_MEMORY` | `2G` | Docker container RAM limit |
-
-> **Note for Part 2:** `run_parallel.sh` and `run_unified.sh` request `2g` executor memory and `2` executor cores per job, so increase `W1_*` / `W2_*` in `.env` accordingly when running concurrent Part 2 experiments.
-
 ### 2. Dataset Setup (Manual Splitting Across Nodes)
 
 Raw CSV data is not tracked in Git. Download and split `yield_df.csv` into three equal partitions:
@@ -121,7 +112,6 @@ bash submit_job.sh test_job.py
   * **Validation & Evaluation:** 3-fold time-based expanding-window CV executed concurrently via `ThreadPoolExecutor(max_workers=2)` (selecting lowest average CV RMSE), followed by a full training refit and test-set scoring (`r2`, `rmse`, `mae`).
 * **`main.py`**:
   * Runs `etl_pipeline` once, then sequentially trains and evaluates both `random_forest` and `linear_regression`.
-  * Queries `http://spark-master:8080/json/` and Docker worker limits (`spark.experiment.worker1` / `worker2`) and appends one row per model to `spark-apps/timings.csv`.
 
 ### Submitting a Job with Custom Resources
 ```bash
@@ -131,12 +121,12 @@ bash submit_job.sh <JOB_NAME.py> [DRIVER_MEM_GB] [EXECUTOR_MEM_GB] [SHUFFLE_PART
 **Defaults:** `DRIVER_MEM_GB=2`, `EXECUTOR_MEM_GB=1`, `SHUFFLE_PARTITIONS=200`, `ADAPTIVE_ENABLED=true`, `EXECUTOR_CORES=1`, `TOTAL_EXECUTOR_CORES=4`, `spark.locality.wait=0s`.
 
 **Example:**
+
 ```bash
 bash submit_job.sh main.py 2 2 8 false 2 4
 ```
 
-### Running the Shuffle Partition Benchmark (`run_experiments.sh`)
-Executes 3 repeated trials comparing the AQE-enabled baseline (`200` shuffle partitions, `adaptive=true`) against fixed shuffle partition counts (`2`, `4`, `8`, `16`, `200` with `adaptive=false`) using `2g` driver and `2g` executor memory:
+### Running the Shuffle Partition (`run_experiments.sh`)
 
 ```bash
 bash run_experiments.sh
