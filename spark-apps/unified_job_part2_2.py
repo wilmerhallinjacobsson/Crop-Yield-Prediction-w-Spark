@@ -1,6 +1,6 @@
-
 import csv
 import os
+import sys
 import time
 from datetime import datetime
 
@@ -9,13 +9,17 @@ from pyspark.sql import SparkSession
 from etl_pipeline import etl_pipeline
 from ml_pipeline import ml_pipeline
 
-RESULTS_FILE = "/opt/spark-apps/results_unified.csv"
+# Usage: unified_job.py <random_forest|linear_regression>
+MODEL = sys.argv[1]
+RESULTS_FILE = f"/opt/spark-apps/results_unified_{MODEL}.csv"
 
 
 '''
+Part 2, task 2
 
-Might be code to address part 2, task 2 of the assignment.
-
+Simultaneous Distributed Machine Learning on the Unified Dataset:
+One job per model (random forest, linear regression), both trained on the
+unified dataset and started at the same time so they share the cluster.
 '''
 
 
@@ -46,7 +50,7 @@ def save_result(model_name, started, etl_seconds, ml_seconds,
 if __name__ == "__main__":
 
     spark = SparkSession.builder \
-        .appName("crop_yield_unified") \
+        .appName(f"crop_yield_unified_{MODEL}") \
         .getOrCreate()
 
     spark.sparkContext.setLogLevel("WARN")
@@ -64,8 +68,8 @@ if __name__ == "__main__":
     print(f"Unified dataset: {rows} rows")
     print(f"ETL completed in {etl_seconds:.2f} seconds")
 
-    # Train both models on the unified dataset
-    for model_name in ["random_forest", "linear_regression"]:
+    # Train only the model given on the command line
+    for model_name in [MODEL]:
 
         print(f"Training {model_name}...")
 

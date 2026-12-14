@@ -8,8 +8,8 @@ pids=()
 for node in "${nodes[@]}"; do
   docker exec bd-spark-master /opt/spark/bin/spark-submit \
     --master spark://spark-master:7077 --deploy-mode client \
-    --driver-memory 1g --executor-memory 1g --executor-cores 1 \
-    --conf spark.cores.max=1 \
+    --driver-memory 1g --executor-memory 2g --executor-cores 2 \
+    --conf spark.cores.max=2 \
     --conf spark.sql.shuffle.partitions=8 \
     /opt/spark-apps/node_job.py $node > log_$node.txt 2>&1 &   # & runs it in the background
   pids+=($!)
