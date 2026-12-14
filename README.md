@@ -2,6 +2,9 @@
 
 A collaborative university project for **Big Data Analytics on Cloud Computing Infrastructures**, using containerized Apache Spark via Docker for distributed ETL, Spark MLlib model training, resource tuning, and concurrent workload analysis.
 
+* **[University Report](https://github.com/wilmerhallinjacobsson/Crop-Yield-Prediction-w-Spark/blob/main/Big_Data_Final_Report.pdf)**
+
+
 The dataset is sourced from Kaggle: [Crop Yield Prediction Dataset](https://www.kaggle.com/datasets/patelris/crop-yield-prediction-dataset/data) (`yield_df.csv`).
 
 ---
